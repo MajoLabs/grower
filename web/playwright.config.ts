@@ -41,6 +41,14 @@ export default defineConfig({
   globalTeardown: "./e2e/global-teardown.ts",
   use: {
     baseURL,
+    // Existing smoke tests intentionally assert the upstream English copy.
+    storageState: {
+      cookies: [],
+      origins: [baseURL, SETUP_SERVER.baseURL].map((origin) => ({
+        origin,
+        localStorage: [{ name: "grower.locale", value: "en" }],
+      })),
+    },
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },

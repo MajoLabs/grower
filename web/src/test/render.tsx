@@ -4,17 +4,21 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { vi } from "vitest";
 import { ToastProvider } from "../design";
+import { LocaleProvider } from "../i18n/LocaleProvider";
+import type { Locale } from "../i18n/locale";
 import { routes } from "../router";
 
 /** Renders the whole app at `path` with a fresh query cache. */
-export function renderApp(path: string) {
+export function renderApp(path: string, locale: Locale = "en") {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   const utils = render(
     <QueryClientProvider client={queryClient}>
-      <ToastProvider>
-        <RouterProvider router={router} />
-      </ToastProvider>
+      <LocaleProvider initialLocale={locale}>
+        <ToastProvider>
+          <RouterProvider router={router} />
+        </ToastProvider>
+      </LocaleProvider>
     </QueryClientProvider>,
   );
   return { ...utils, router, queryClient };
