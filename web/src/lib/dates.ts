@@ -1,4 +1,4 @@
-import { translate, type Locale } from "../i18n/locale";
+import { translate, type Locale } from "../i18n/translate";
 
 /** Formats like "Tuesday, Oct 14" in the given IANA zone (falls back to the device zone). */
 export function formatTodayHeading(now: Date, timeZone?: string, locale: Locale = "en"): string {

@@ -1,6 +1,5 @@
-import { en, ptBR, type MessageKey } from "./messages";
-
-export type Locale = "en" | "pt-BR";
+import type { Locale } from "./translate";
+export { translate, type Locale, type MessageParams } from "./translate";
 export const DEFAULT_LOCALE: Locale = "pt-BR";
 export const LOCALE_STORAGE_KEY = "grower.locale";
 
@@ -23,13 +22,4 @@ export function saveLocale(locale: Locale): void {
   } catch {
     // The current session can still use the selected language.
   }
-}
-
-export type MessageParams = Record<string, string | number>;
-
-export function translate(locale: Locale, key: MessageKey, params: MessageParams = {}): string {
-  const message = (locale === "pt-BR" ? ptBR[key] : en[key]) ?? en[key];
-  return message.replace(/\{([a-zA-Z][a-zA-Z0-9_]*)\}/g, (placeholder, name: string) =>
-    Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : placeholder,
-  );
 }
