@@ -1,3 +1,4 @@
+import { useLocale } from "../i18n/context";
 import { Archive, ArrowLeft } from "lucide-react";
 import { AppShell, EmptyState, IconButton, TopBar } from "../design";
 import { useLocations } from "../locations/queries";
@@ -8,6 +9,7 @@ import { LoadError } from "./LoadError";
 import { Pending } from "./Pending";
 
 export function ArchivedPlants() {
+  const { t } = useLocale();
   const plants = usePlants(true);
   const locations = useLocations();
   const back = useBack("/plants");
@@ -19,8 +21,8 @@ export function ArchivedPlants() {
     content = (
       <EmptyState
         icon={<Archive size={28} strokeWidth={1.75} />}
-        title="No archived plants"
-        body="Plants you archive show up here, and you can restore them anytime."
+        title={t("plants.noArchived")}
+        body={t("plants.noArchivedBody")}
       />
     );
   else content = <PlantGrid plants={plants.data} locations={locations.data} />;
@@ -29,8 +31,8 @@ export function ArchivedPlants() {
     <AppShell
       topBar={
         <TopBar
-          title="Archived plants"
-          leading={<IconButton aria-label="Back" icon={<ArrowLeft size={20} strokeWidth={1.75} />} onClick={back} />}
+          title={t("plants.archived")}
+          leading={<IconButton aria-label={t("common.back")} icon={<ArrowLeft size={20} strokeWidth={1.75} />} onClick={back} />}
         />
       }
     >

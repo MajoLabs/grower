@@ -1,3 +1,4 @@
+import { useLocale } from "../i18n/context";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Camera, LoaderCircle, PencilLine } from "lucide-react";
@@ -8,6 +9,7 @@ import { stageDraft, type DraftState } from "./photoDraft";
 
 /** The Plants FAB's choice: start from a photo (camera or gallery) or fill in the form. */
 export function AddPlantSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useLocale();
   const navigate = useNavigate();
   const [preparing, setPreparing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -31,14 +33,14 @@ export function AddPlantSheet({ open, onClose }: { open: boolean; onClose: () =>
   };
 
   return (
-    <BottomSheet open={open} onClose={close} title="Add plant">
+    <BottomSheet open={open} onClose={close} title={t("plants.add")}>
       <ul className={styles.choices}>
         <li>
           <label className={styles.choice} aria-busy={preparing || undefined}>
             <Choice
               icon={preparing ? <LoaderCircle className={styles.spin} {...ICON} /> : <Camera {...ICON} />}
-              title={preparing ? "Preparing photo…" : "Add from photo"}
-              detail="Take or choose a photo"
+              title={preparing ? t("plants.preparing") : t("plants.fromPhoto")}
+              detail={t("plants.photoDetail")}
             />
             <input
               type="file"
@@ -56,7 +58,7 @@ export function AddPlantSheet({ open, onClose }: { open: boolean; onClose: () =>
         </li>
         <li>
           <Link to="/plants/new" replace className={styles.choice}>
-            <Choice icon={<PencilLine {...ICON} />} title="Enter details" detail="Name, species, location and more" />
+            <Choice icon={<PencilLine {...ICON} />} title={t("plants.enterDetails")} detail={t("plants.detailsHint")} />
           </Link>
         </li>
       </ul>

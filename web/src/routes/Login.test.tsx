@@ -1,7 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { json, me, mockApi, renderApp } from "../test/render";
+
+afterEach(() => localStorage.removeItem("grower.locale"));
 
 async function fillAndSubmit(username: string, password: string) {
   await userEvent.type(await screen.findByLabelText("Username"), username);
@@ -84,5 +86,22 @@ describe("Login", () => {
     const { router } = renderApp("/login?next=%2F%2Fevil.example");
     await fillAndSubmit("fern", "correct-horse");
     await waitFor(() => expect(router.state.location.pathname).toBe("/"));
+  });
+});
+
+describe("Login in Brazilian Portuguese", () => {
+  it("changes language without losing form data and persists the choice", async () => {
+    mockApi({ "GET /api/v1/me": () => json(401, { title: "Unauthorized", status: 401 }) });
+    renderApp("/login", "pt-BR");
+    const username = await screen.findByLabelText("Usuário");
+    await userEvent.type(username, "fern");
+    await userEvent.click(screen.getByRole("button", { name: "Entrar" }));
+    expect(screen.getByText("Informe sua senha.")).toBeTruthy();
+    await userEvent.click(screen.getByRole("radio", { name: "English" }));
+    expect(screen.getByLabelText("Username")).toBe(username);
+    expect((username as HTMLInputElement).value).toBe("fern");
+    expect(screen.getByText("Enter your password.")).toBeTruthy();
+    expect(localStorage.getItem("grower.locale")).toBe("en");
+    expect(document.documentElement.lang).toBe("en");
   });
 });

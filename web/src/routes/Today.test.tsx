@@ -129,3 +129,18 @@ describe("Today", () => {
     expect(screen.getByRole("button", { name: "Go to plants" })).toBeTruthy();
   });
 });
+
+it("localizes the task name and action sheet in Brazilian Portuguese", async () => {
+  mockApi({
+    "GET /api/v1/me": () => json(200, me),
+    "GET /api/v1/today": () => json(200, dueToday),
+  });
+  renderApp("/", "pt-BR");
+  expect(await screen.findByRole("heading", { name: /Para hoje/ })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Marcar Regar de Monstera como concluída" })).toBeTruthy();
+  await userEvent.click(screen.getByRole("button", { name: /^Monstera/ }));
+  const sheet = screen.getByRole("dialog", { name: "Regar · Monstera" });
+  expect(within(sheet).getByRole("button", { name: "Adiar" })).toBeTruthy();
+  await userEvent.click(within(sheet).getByRole("button", { name: "Adiar" }));
+  expect(within(sheet).getByRole("button", { name: /Em 3 dias/ })).toBeTruthy();
+});

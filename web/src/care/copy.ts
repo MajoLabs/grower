@@ -1,3 +1,4 @@
+import { translate, type Locale } from "../i18n/locale";
 // Care copy, per the design README: relative dates when close, plain verbs, no guilt.
 import type { CareTask, HistoryEntry, TaskKind } from "../api/client";
 import { moistureZone, taskName, zoneWord } from "../design";
@@ -6,22 +7,22 @@ import { daysBetween, formatDay, formatWeekdayDay } from "../lib/dates";
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /** "Overdue 3 days", "Due today", "Tomorrow", "In 3 days", then "Fri, Oct 24". */
-export function dueLine(due: string, today: string): string {
+export function dueLine(due: string, today: string, locale: Locale = "en"): string {
   const days = daysBetween(today, due);
-  if (days < 0) return `Overdue ${plural(-days, "day")}`;
-  if (days === 0) return "Due today";
-  if (days === 1) return "Tomorrow";
-  if (days <= 7) return `In ${days} days`;
-  return formatWeekdayDay(due, today);
+  if (days < 0) return translate(locale, days === -1 ? "care.overdueOne" : "care.overdueMany", { days: -days });
+  if (days === 0) return translate(locale, "today.due");
+  if (days === 1) return translate(locale, "care.tomorrow");
+  if (days <= 7) return translate(locale, "care.inDays", { days });
+  return formatWeekdayDay(due, today, locale);
 }
 
 /** For mid-sentence use, as in "Next: Water Fern tomorrow". Only for dates from today on. */
-export function dueWhen(due: string, today: string): string {
+export function dueWhen(due: string, today: string, locale: Locale = "en"): string {
   const days = daysBetween(today, due);
-  if (days <= 0) return "today";
-  if (days === 1) return "tomorrow";
-  if (days <= 7) return `in ${days} days`;
-  return `on ${formatWeekdayDay(due, today)}`;
+  if (days <= 0) return translate(locale, "care.whenToday");
+  if (days === 1) return translate(locale, "care.whenTomorrow");
+  if (days <= 7) return translate(locale, "care.whenDays", { days });
+  return translate(locale, "care.whenDate", { date: formatWeekdayDay(due, today, locale) });
 }
 
 export function intervalLine(days: number): string {
@@ -128,8 +129,8 @@ export function lastReadingLine(last: CareTask["last_reading"], today: string): 
 }
 
 /** "Water Fern", "Check soil for Fern", "Check in on Fern": a task named with its plant. */
-export function taskWithPlant(task: Pick<CareTask, "kind" | "label" | "moisture_check">, plant: string): string {
-  if (task.moisture_check) return `Check soil for ${plant}`;
-  if (task.kind === "check_in") return `Check in on ${plant}`;
-  return `${taskName(task.kind, task.label)} ${plant}`;
+export function taskWithPlant(task: Pick<CareTask, "kind" | "label" | "moisture_check">, plant: string, locale: Locale = "en"): string {
+  if (task.moisture_check) return translate(locale, "care.soilFor", { plant });
+  if (task.kind === "check_in") return translate(locale, "care.checkInFor", { plant });
+  return translate(locale, "care.taskWithPlant", { task: taskName(task.kind, task.label, false, locale), plant });
 }

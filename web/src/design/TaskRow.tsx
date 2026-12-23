@@ -1,3 +1,4 @@
+import { useLocale } from "../i18n/context";
 import { useState } from "react";
 import { Clock } from "lucide-react";
 import { DoneCheck } from "./DoneCheck";
@@ -35,8 +36,9 @@ function prefersReducedMotion(): boolean {
 }
 
 export function TaskRow({ plantName, photo, kind, label, check = false, due, overdue = false, quiet = false, onOpen, onComplete }: TaskRowProps) {
+  const { t, locale } = useLocale();
   const [completing, setCompleting] = useState(false);
-  const name = taskName(kind, label, check);
+  const name = taskName(kind, label, check, locale);
 
   const complete = () => {
     if (prefersReducedMotion()) {
@@ -69,12 +71,12 @@ export function TaskRow({ plantName, photo, kind, label, check = false, due, ove
           </button>
           {check ? (
             // A check needs a reading first, so the round check opens the sheet that takes it.
-            <DoneCheck aria-label={`Check soil for ${plantName}`} onClick={onOpen} />
+            <DoneCheck aria-label={t("care.soilFor", { plant: plantName })} onClick={onOpen} />
           ) : kind === "check_in" ? (
             // Likewise a check-in opens its form (photo, size, note).
-            <DoneCheck aria-label={`Check in on ${plantName}`} onClick={onOpen} />
+            <DoneCheck aria-label={t("care.checkInFor", { plant: plantName })} onClick={onOpen} />
           ) : (
-            <DoneCheck aria-label={`Mark ${name} ${plantName} done`} checked={completing} onClick={complete} />
+            <DoneCheck aria-label={t("care.markDone", { task: name, plant: plantName })} checked={completing} onClick={complete} />
           )}
         </div>
       </div>

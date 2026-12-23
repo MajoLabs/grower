@@ -8,6 +8,7 @@ import { OfflineToast } from "./lib/OfflineToast";
 import { applyTheme, readTheme } from "./lib/theme";
 import { createQueryClient } from "./queryClient";
 import { routes } from "./router";
+import { LocaleProvider } from "./i18n/LocaleProvider";
 import "./design/global.css";
 
 // public/theme.js already set the theme before paint; this also sets the theme-color meta.
@@ -22,10 +23,12 @@ if (!root) throw new Error("missing #root");
 createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <ToastProvider>
-        <OfflineToast />
-        <RouterProvider router={router} />
-      </ToastProvider>
+      <LocaleProvider>
+        <ToastProvider>
+          <OfflineToast />
+          <RouterProvider router={router} />
+        </ToastProvider>
+      </LocaleProvider>
     </QueryClientProvider>
   </StrictMode>,
 );

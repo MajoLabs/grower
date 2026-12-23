@@ -1,24 +1,27 @@
 import { NavLink } from "react-router";
 import { CalendarCheck, Settings, Sprout, type LucideIcon } from "lucide-react";
+import { useLocale } from "../i18n/context";
+import type { MessageKey } from "../i18n/messages";
 import { Logo } from "./Logo";
 import styles from "./BottomTabBar.module.css";
 
 interface Tab {
   to: string;
-  label: string;
+  label: MessageKey;
   icon: LucideIcon;
 }
 
 const TABS: Tab[] = [
-  { to: "/", label: "Today", icon: CalendarCheck },
-  { to: "/plants", label: "Plants", icon: Sprout },
-  { to: "/settings", label: "Settings", icon: Settings },
+  { to: "/", label: "nav.today", icon: CalendarCheck },
+  { to: "/plants", label: "nav.plants", icon: Sprout },
+  { to: "/settings", label: "nav.settings", icon: Settings },
 ];
 
 /** Bottom tab bar on phones; a left rail from 900px up (see the CSS). */
 export function BottomTabBar() {
+  const { t } = useLocale();
   return (
-    <nav className={styles.bar} aria-label="Main">
+    <nav className={styles.bar} aria-label={t("nav.main")}>
       <div className={styles.railLogo}>
         <Logo size={40} />
       </div>
@@ -29,7 +32,7 @@ export function BottomTabBar() {
               <span className={styles.pill} aria-hidden="true">
                 <Icon size={24} strokeWidth={1.75} />
               </span>
-              <span className={`t-caption ${styles.label}`}>{label}</span>
+              <span className={`t-caption ${styles.label}`}>{t(label)}</span>
             </NavLink>
           </li>
         ))}

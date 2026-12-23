@@ -1,3 +1,4 @@
+import { useLocale } from "../i18n/context";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { Plus, Sprout } from "lucide-react";
@@ -14,6 +15,7 @@ const ALL = "all";
 const NONE = "none";
 
 export function Plants() {
+  const { t } = useLocale();
   const plants = usePlants();
   const archived = usePlants(true);
   const locations = useLocations();
@@ -31,20 +33,20 @@ export function Plants() {
     content = (
       <EmptyState
         icon={<Sprout size={28} strokeWidth={1.75} />}
-        title="No plants yet"
-        body="Add your first plant to start a care schedule."
+        title={t("plants.empty")}
+        body={t("plants.emptyBody")}
         action={
           <Button icon={<Plus size={20} strokeWidth={1.75} aria-hidden="true" />} aria-haspopup="dialog" onClick={() => setAdding(true)}>
-            Add plant
+            {t("plants.add")}
           </Button>
         }
       />
     );
   } else {
     const options = [
-      { value: ALL, label: "All" },
+      { value: ALL, label: t("plants.all") },
       ...locations.data.map((l) => ({ value: l.id, label: l.name })),
-      ...(plants.data.some((p) => !p.location_id) ? [{ value: NONE, label: "No location" }] : []),
+      ...(plants.data.some((p) => !p.location_id) ? [{ value: NONE, label: t("plants.noLocation") }] : []),
     ];
     const shown = plants.data.filter((p) =>
       filter === ALL ? true : filter === NONE ? !p.location_id : p.location_id === filter,
@@ -53,7 +55,7 @@ export function Plants() {
       <>
         {locations.data.length > 0 && (
           <FilterChips
-            label="Filter by location"
+            label={t("plants.filter")}
             options={options}
             value={filter}
             onChange={(v) => setParams(v === ALL ? {} : { location: v })}
@@ -62,7 +64,7 @@ export function Plants() {
         {shown.length > 0 ? (
           <PlantGrid plants={shown} locations={locations.data} />
         ) : (
-          <p className={`t-body ${styles.muted}`}>No plants here yet.</p>
+          <p className={`t-body ${styles.muted}`}>{t("plants.noHere")}</p>
         )}
       </>
     );
@@ -70,17 +72,17 @@ export function Plants() {
 
   const archivedCount = archived.data?.length ?? 0;
   return (
-    <AppShell topBar={<TopBar title="Plants" />}>
+    <AppShell topBar={<TopBar title={t("nav.plants")} />}>
       <div className={styles.page}>
         {content}
         {archivedCount > 0 && (
           <Link to="/plants/archived" className={`t-body ${styles.archivedLink}`}>
-            Archived ({archivedCount})
+            {t("plants.archivedCount", { count: archivedCount })}
           </Link>
         )}
       </div>
       {/* The empty state has its own Add plant button. */}
-      {plants.data?.length !== 0 && <Fab label="Add plant" onClick={() => setAdding(true)} />}
+      {plants.data?.length !== 0 && <Fab label={t("plants.add")} onClick={() => setAdding(true)} />}
       <AddPlantSheet open={adding} onClose={() => setAdding(false)} />
     </AppShell>
   );

@@ -14,20 +14,24 @@ import { useUpdateSettings } from "../settings/queries";
 import { TimeZoneSheet } from "../settings/TimeZoneSheet";
 import { zoneLabel } from "../settings/timeZones";
 import { VacationSection } from "../vacation/VacationSection";
+import { useLocale } from "../i18n/context";
+import { LanguageSelector } from "../i18n/LanguageSelector";
+import type { MessageKey } from "../i18n/messages";
 import styles from "./Settings.module.css";
 
 const icon = (Icon: typeof Sun) => <Icon size={16} strokeWidth={1.75} aria-hidden="true" />;
-const THEMES: { value: Theme; label: string; icon: ReactNode }[] = [
-  { value: "system", label: "System", icon: icon(Monitor) },
-  { value: "light", label: "Light", icon: icon(Sun) },
-  { value: "dark", label: "Dark", icon: icon(Moon) },
+const THEMES: { value: Theme; label: MessageKey; icon: ReactNode }[] = [
+  { value: "system", label: "settings.system", icon: icon(Monitor) },
+  { value: "light", label: "settings.light", icon: icon(Sun) },
+  { value: "dark", label: "settings.dark", icon: icon(Moon) },
 ];
-const HEMISPHERES: { value: SettingsData["hemisphere"]; label: string }[] = [
-  { value: "north", label: "Northern" },
-  { value: "south", label: "Southern" },
+const HEMISPHERES: { value: SettingsData["hemisphere"]; label: MessageKey }[] = [
+  { value: "north", label: "settings.north" },
+  { value: "south", label: "settings.south" },
 ];
 
 export function Settings() {
+  const { t } = useLocale();
   const me = useCurrentUser();
   const logout = useLogout();
   const navigate = useNavigate();
@@ -38,50 +42,51 @@ export function Settings() {
   const onLogout = () => logout.mutate(undefined, { onSuccess: () => navigate("/login", { replace: true }) });
 
   return (
-    <AppShell topBar={<TopBar title="Settings" />}>
+    <AppShell topBar={<TopBar title={t("nav.settings")} />}>
       <div className={styles.sections}>
-        <Section id="settings-appearance" title="Appearance">
+        <Section id="settings-appearance" title={t("settings.appearance")}>
           <div className={`${styles.card} ${styles.padded}`}>
             <SegmentedControl
-              label="Theme"
-              options={THEMES}
+              label={t("settings.theme")}
+              options={THEMES.map((option) => ({ ...option, label: t(option.label) }))}
               value={theme}
               onChange={(t) => {
                 setTheme(t);
                 saveTheme(t);
               }}
             />
+            <LanguageSelector />
           </div>
         </Section>
 
-        <Section id="settings-general" title="General">
+        <Section id="settings-general" title={t("settings.general")}>
           <div className={styles.card}>
-            <RowButton label="Time zone" value={zoneLabel(me.settings.timezone)} onClick={() => setSheet("timezone")} />
+            <RowButton label={t("settings.timezone")} value={zoneLabel(me.settings.timezone)} onClick={() => setSheet("timezone")} />
             <Hemisphere />
             <Link to="/settings/locations" className={`${styles.row} ${styles.action}`}>
-              <span className="t-body">Locations</span>
+              <span className="t-body">{t("settings.locations")}</span>
               <ChevronRight size={20} strokeWidth={1.75} aria-hidden="true" className={styles.muted} />
             </Link>
           </div>
         </Section>
 
-        <Section id="settings-notifications" title="Notifications">
+        <Section id="settings-notifications" title={t("settings.notifications")}>
           <NotificationsSection />
         </Section>
 
-        <Section id="settings-vacation" title="Vacation">
+        <Section id="settings-vacation" title={t("settings.vacation")}>
           <VacationSection />
         </Section>
 
-        <Section id="settings-integrations" title="Integrations">
+        <Section id="settings-integrations" title={t("settings.integrations")}>
           <ApiTokensSection />
         </Section>
 
-        <Section id="settings-account" title="Account">
+        <Section id="settings-account" title={t("settings.account")}>
           <div className={styles.card}>
             <div className={styles.row}>
               <div className={styles.rowText}>
-                <p className={`t-caption ${styles.muted}`}>Signed in as</p>
+                <p className={`t-caption ${styles.muted}`}>{t("settings.signedIn")}</p>
                 <p className={`t-body-strong ${styles.value}`}>{me.user.username}</p>
               </div>
               <Button
@@ -90,26 +95,26 @@ export function Settings() {
                 loading={logout.isPending}
                 onClick={onLogout}
               >
-                Log out
+                {t("settings.logout")}
               </Button>
             </div>
             {logout.isError && (
               <p className={`t-caption ${styles.error}`} role="alert">
-                Couldn't log out. Check your connection, then try again.
+                {t("settings.logoutError")}
               </p>
             )}
-            <RowButton label="Change password" onClick={() => setSheet("password")} />
+            <RowButton label={t("settings.changePassword")} onClick={() => setSheet("password")} />
           </div>
         </Section>
 
-        <Section id="settings-data" title="Data">
+        <Section id="settings-data" title={t("settings.data")}>
           <DataSection />
         </Section>
 
-        <Section id="settings-about" title="About">
+        <Section id="settings-about" title={t("settings.about")}>
           <dl className={styles.card}>
             <div className={styles.row}>
-              <dt className="t-body">Version</dt>
+              <dt className="t-body">{t("settings.version")}</dt>
               <dd className={`t-caption ${styles.muted}`}>{me.version}</dd>
             </div>
           </dl>
@@ -135,18 +140,19 @@ function Section({ id, title, children }: { id: string; title: string; children:
 
 /** Which months are winter, for seasonal care. Saved as soon as it's picked. */
 function Hemisphere() {
+  const { t } = useLocale();
   const me = useCurrentUser();
   const save = useUpdateSettings();
   return (
     <div className={`${styles.row} ${styles.block}`}>
       <SegmentedControl
-        label="Hemisphere"
-        options={HEMISPHERES}
+        label={t("settings.hemisphere")}
+        options={HEMISPHERES.map((option) => ({ ...option, label: t(option.label) }))}
         value={(save.isPending && save.variables.hemisphere) || me.settings.hemisphere}
         onChange={(hemisphere) => save.mutate({ hemisphere })}
       />
-      <p className={`t-caption ${styles.muted}`}>Decides which months count as winter when care follows the seasons.</p>
-      {save.isError && <ErrorText>Couldn't save the hemisphere. Check your connection, then try again.</ErrorText>}
+      <p className={`t-caption ${styles.muted}`}>{t("settings.hemisphereHint")}</p>
+      {save.isError && <ErrorText>{t("settings.hemisphereError")}</ErrorText>}
     </div>
   );
 }
