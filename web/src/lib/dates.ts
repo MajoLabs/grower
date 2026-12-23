@@ -1,34 +1,38 @@
+import { translate, type Locale } from "../i18n/locale";
+
 /** Formats like "Tuesday, Oct 14" in the given IANA zone (falls back to the device zone). */
-export function formatTodayHeading(now: Date, timeZone?: string): string {
+export function formatTodayHeading(now: Date, timeZone?: string, locale: Locale = "en"): string {
   return format(
     now,
     { weekday: "long", month: "short", day: "numeric" },
     timeZone,
+    locale,
   );
 }
 
 /** "Good morning" / "Good afternoon" / "Good evening" for the hour in the given zone. */
-export function greeting(now: Date, timeZone?: string): string {
+export function greeting(now: Date, timeZone?: string, locale: Locale = "en"): string {
   const hour = Number(
     format(now, { hour: "numeric", hourCycle: "h23" }, timeZone),
   );
-  if (hour >= 5 && hour < 12) return "Good morning";
-  if (hour >= 12 && hour < 18) return "Good afternoon";
-  return "Good evening";
+  if (hour >= 5 && hour < 12) return translate(locale, "today.morning");
+  if (hour >= 12 && hour < 18) return translate(locale, "today.afternoon");
+  return translate(locale, "today.evening");
 }
 
 function format(
   now: Date,
   options: Intl.DateTimeFormatOptions,
   timeZone?: string,
+  locale: Locale = "en",
 ): string {
   try {
-    return new Intl.DateTimeFormat("en-US", { ...options, timeZone }).format(
+    return new Intl.DateTimeFormat(locale === "en" ? "en-US" : locale, { ...options, timeZone }).format(
       now,
     );
   } catch {
     // An unknown zone name throws a RangeError; the device zone is a fine fallback.
-    return new Intl.DateTimeFormat("en-US", options).format(now);
+    return new Intl.DateTimeFormat(locale === "en" ? "en-US" : locale, options).format(now);
   }
 }
 
@@ -73,8 +77,9 @@ export function daysBetween(from: string, to: string): number {
 export function formatCivil(
   civil: string,
   options: Intl.DateTimeFormatOptions,
+  locale: Locale = "en",
 ): string {
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(locale === "en" ? "en-US" : locale, {
     ...options,
     timeZone: "UTC",
   }).format(new Date(civilToUTC(civil)));
@@ -91,7 +96,8 @@ export function formatDay(civil: string, today: string): string {
 }
 
 /** "Fri, Oct 17", with the year when it isn't in the same year as `today`. */
-export function formatWeekdayDay(civil: string, today: string): string {
+export function formatWeekdayDay(civil: string, today: string, locale: Locale = "en"): string {
+  if (locale !== "en") return formatCivil(civil, { weekday: "short", month: "short", day: "numeric", ...(civil.slice(0, 4) !== today.slice(0, 4) ? { year: "numeric" } : {}) }, locale);
   return `${formatCivil(civil, { weekday: "short" })}, ${formatDay(civil, today)}`;
 }
 

@@ -1,8 +1,10 @@
+import { useLocale } from "../i18n/context";
 import { useEffect, useState } from "react";
 import styles from "./Pending.module.css";
 
 /** Shows nothing for the first 300ms so fast loads don't flash, then a quiet indicator. */
 export function Pending({ inline = false }: { inline?: boolean }) {
+  const { t } = useLocale();
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     const id = window.setTimeout(() => setVisible(true), 300);
@@ -17,7 +19,7 @@ export function Pending({ inline = false }: { inline?: boolean }) {
             <span />
             <span />
           </span>
-          <span className="visually-hidden">Loading</span>
+          <span className="visually-hidden">{t("common.loading")}</span>
         </>
       )}
     </div>

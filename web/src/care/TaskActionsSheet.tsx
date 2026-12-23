@@ -1,3 +1,4 @@
+import { useLocale } from "../i18n/context";
 import { useId, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { AlarmClockOff, ArrowLeft, Check, Clock, SkipForward, Sprout } from "lucide-react";
@@ -28,8 +29,9 @@ const icon = (Icon: typeof Check) => <Icon size={20} strokeWidth={1.75} aria-hid
 
 /** Done, snooze, skip or open the plant, for one task row. A soil check opens on its reading, a check-in on its form. */
 export function TaskActionsSheet({ item, today, onClose, onAction }: TaskActionsSheetProps) {
+  const { locale } = useLocale();
   const title = item
-    ? `${taskName(item.task.kind, item.task.label, item.task.moisture_check)} · ${item.plant.display_name}`
+    ? `${taskName(item.task.kind, item.task.label, item.task.moisture_check, locale)} · ${item.plant.display_name}`
     : "";
   return (
     <BottomSheet open={item !== null} onClose={onClose} title={title}>
@@ -39,6 +41,7 @@ export function TaskActionsSheet({ item, today, onClose, onAction }: TaskActions
 }
 
 function Actions({ item, today, onClose, onAction }: TaskActionsSheetProps & { item: TodayItem }) {
+  const { t, locale } = useLocale();
   const check = item.task.moisture_check;
   // Soil checks and check-ins open on their own form; snooze and skip sit behind it.
   const first = check ? "check" : item.task.kind === "check_in" ? "checkIn" : "actions";
@@ -69,7 +72,7 @@ function Actions({ item, today, onClose, onAction }: TaskActionsSheetProps & { i
         ) : (
           <TaskIcon kind={item.task.kind} check={check} size={16} />
         )}
-        {dueLine(item.task.next_due, today)}
+        {dueLine(item.task.next_due, today, locale)}
       </p>
       {view === "check" ? (
         <CheckSoil
@@ -89,17 +92,17 @@ function Actions({ item, today, onClose, onAction }: TaskActionsSheetProps & { i
         <div className={styles.buttons}>
           {first === "actions" && (
             <Button fullWidth icon={icon(Check)} onClick={() => act("done")}>
-              Done
+              {t("care.done")}
             </Button>
           )}
           <Button variant="secondary" fullWidth icon={icon(AlarmClockOff)} onClick={() => setView("snooze")}>
-            Snooze
+            {t("care.snooze")}
           </Button>
           <div className={styles.withNote}>
             <Button variant="secondary" fullWidth icon={icon(SkipForward)} onClick={() => act("skipped")}>
-              Skip this time
+              {t("care.skip")}
             </Button>
-            <p className={`t-caption ${styles.note}`}>Skipping counts as done for the schedule.</p>
+            <p className={`t-caption ${styles.note}`}>{t("care.skipNote")}</p>
           </div>
           <Button
             variant="ghost"
@@ -108,11 +111,11 @@ function Actions({ item, today, onClose, onAction }: TaskActionsSheetProps & { i
             // Takes the sheet's history entry, so Back from the plant returns to Today.
             onClick={() => navigate(`/plants/${item.plant.id}`, { replace: true })}
           >
-            Open plant
+            {t("care.openPlant")}
           </Button>
           {first !== "actions" && (
             <Button variant="ghost" fullWidth icon={icon(ArrowLeft)} onClick={() => setView(first)}>
-              Back
+              {t("common.back")}
             </Button>
           )}
         </div>
@@ -132,23 +135,24 @@ function SnoozeOptions({
   onBack: () => void;
   onSnooze: (until: string) => void;
 }) {
+  const { t, locale } = useLocale();
   // Snoozing to a day on or before the due date changes nothing, so start after both.
   const earliest = addDays(item.task.next_due > today ? item.task.next_due : today, 1);
   const presets = [
-    { label: "Tomorrow", days: 1 },
-    { label: "In 3 days", days: 3 },
-    { label: "In a week", days: 7 },
+    { label: t("care.tomorrow"), days: 1 },
+    { label: t("care.inDays", { days: 3 }), days: 3 },
+    { label: t("care.inWeek"), days: 7 },
   ]
     .map((p) => ({ ...p, date: addDays(today, p.days) }))
     .filter((p) => p.date >= earliest);
   const [picked, setPicked] = useState(earliest);
-  const [error, setError] = useState<string>();
+  const [error, setError] = useState(false);
   const headingId = useId();
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!picked || daysBetween(earliest, picked) < 0) {
-      setError(`Pick a date from ${formatWeekdayDay(earliest, today)} on.`);
+      setError(true);
       return;
     }
     onSnooze(picked);
@@ -157,7 +161,7 @@ function SnoozeOptions({
   return (
     <>
       <p id={headingId} className={`t-caption ${styles.heading}`}>
-        Snooze until
+        {t("care.snoozeUntil")}
       </p>
       <div className={styles.buttons} role="group" aria-labelledby={headingId}>
         {presets.map((p, i) => (
@@ -171,28 +175,28 @@ function SnoozeOptions({
             onClick={() => onSnooze(p.date)}
           >
             {p.label}
-            <span className={`t-caption ${styles.presetDate}`}>{formatWeekdayDay(p.date, today)}</span>
+            <span className={`t-caption ${styles.presetDate}`}>{formatWeekdayDay(p.date, today, locale)}</span>
           </Button>
         ))}
       </div>
       <form className={styles.pick} onSubmit={onSubmit} noValidate>
         <TextField
-          label="Pick a date"
+          label={t("care.pickDate")}
           type="date"
           min={earliest}
           value={picked}
           onChange={(e) => {
             setPicked(e.target.value);
-            setError(undefined);
+            setError(false);
           }}
-          error={error}
+          error={error ? t("care.pickError", { date: formatWeekdayDay(earliest, today, locale) }) : undefined}
         />
         <Button type="submit" variant="secondary" icon={icon(AlarmClockOff)}>
-          Snooze
+          {t("care.snooze")}
         </Button>
       </form>
       <Button variant="ghost" icon={icon(ArrowLeft)} onClick={onBack}>
-        Back
+        {t("common.back")}
       </Button>
     </>
   );

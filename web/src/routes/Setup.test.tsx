@@ -121,3 +121,13 @@ describe("Setup", () => {
     expect(router.state.location.pathname).toBe("/login");
   });
 });
+
+it("shows Portuguese setup validation without sending an invalid account", async () => {
+  const fetchMock = mockApi({ "GET /api/v1/me": signedOut, "GET /api/v1/setup": status(true) });
+  renderApp("/setup", "pt-BR");
+  await screen.findByRole("heading", { name: "Crie sua conta" });
+  await userEvent.click(screen.getByRole("button", { name: "Criar conta" }));
+  expect(screen.getByText("Escolha um nome de usuário.")).toBeTruthy();
+  expect(screen.getByText("Use pelo menos 10 caracteres.")).toBeTruthy();
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+});

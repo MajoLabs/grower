@@ -1,22 +1,24 @@
+import { translate, type Locale } from "../i18n/locale";
+import type { MessageKey } from "../i18n/messages";
 import { Droplet, Gauge, NotebookPen, RotateCw, Shovel, Sparkles, SprayCan, Sprout, type LucideIcon } from "lucide-react";
 import styles from "./TaskIcon.module.css";
 
 export type CareKind = "water" | "fertilize" | "mist" | "repot" | "rotate" | "custom" | "check_in";
 
-const KINDS: Record<CareKind, { icon: LucideIcon; name: string }> = {
-  water: { icon: Droplet, name: "Water" },
-  fertilize: { icon: Sprout, name: "Fertilize" },
-  mist: { icon: SprayCan, name: "Mist" },
-  repot: { icon: Shovel, name: "Repot" },
-  rotate: { icon: RotateCw, name: "Rotate" },
-  custom: { icon: Sparkles, name: "Custom" },
-  check_in: { icon: NotebookPen, name: "Check in" },
+const KINDS: Record<CareKind, { icon: LucideIcon; name: MessageKey }> = {
+  water: { icon: Droplet, name: "care.water" },
+  fertilize: { icon: Sprout, name: "care.fertilize" },
+  mist: { icon: SprayCan, name: "care.mist" },
+  repot: { icon: Shovel, name: "care.repot" },
+  rotate: { icon: RotateCw, name: "care.rotate" },
+  custom: { icon: Sparkles, name: "care.custom" },
+  check_in: { icon: NotebookPen, name: "care.check_in" },
 };
 
 /** "Water", "Fertilize", … the label of a custom task, or "Check soil" for a moisture-check water task. */
-export function taskName(kind: CareKind, label = "", check = false): string {
-  if (check) return "Check soil";
-  return kind === "custom" ? label.trim() || KINDS.custom.name : KINDS[kind].name;
+export function taskName(kind: CareKind, label = "", check = false, locale: Locale = "en"): string {
+  if (check) return translate(locale, "care.checkSoil");
+  return kind === "custom" ? label.trim() || translate(locale, KINDS.custom.name) : translate(locale, KINDS[kind].name);
 }
 
 export interface TaskIconProps {

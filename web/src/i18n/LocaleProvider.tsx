@@ -10,7 +10,7 @@ export function LocaleProvider({ children, initialLocale }: { children: ReactNod
   return (
     <LocaleContext.Provider value={{
       locale,
-      t: (key) => translate(locale, key),
+      t: (key, params) => translate(locale, key, params),
       setLocale: (next) => {
         saveLocale(next);
         setLocale(next);

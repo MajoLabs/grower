@@ -10,12 +10,13 @@ No additional dependencies are required.
 
 - Login including local validation and status-based API error messages.
 - Language selector, main navigation and top-level settings.
-- Existing English tests and an additional Portuguese login test.
+- Initial setup, Today, plant list and archive, add-plant entry sheet, common loading/error states and basic task actions (including snooze).
+- Locale-aware Today headings, relative dates and named message parameters; existing English tests and Portuguese regression tests.
 
 ## Remaining work before release
 
-- Initial setup, Today, plant management, care, journal, photos, settings subpanels and accessibility labels.
-- Locale-aware date/time/number formatting, pluralization, notification payloads and server-generated messages.
+- Remaining plant forms and details, care editing and history, soil checks, check-ins, journal, photos, settings subpanels, vacation card, toasts and accessibility labels.
+- Extend locale-aware date/time/number formatting and pluralization to remaining screens; notification payloads and server-generated messages.
 - Account-level language persistence for server notifications, with a versioned migration and contract-first generation if required.
 - Validate both languages, full CI, security review and upgrade / backup / restore smoke tests.
 - Do not merge or deploy until these gates pass.
